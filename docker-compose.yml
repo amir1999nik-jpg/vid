@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  frontend:
+      depends_on:
+          - backend
+      build: ./frontend
+      ports: 
+        - 3000:3000
+
+  backend:
+      depends_on:
+        - db
+      #backend waits for db to start  
+      build: ./backend
+      ports:
+        - 3001:3001
+      environment: 
+          DB_URL: mongodb://db/vidly
+      command: ./docker-entrypoint.sh
+      #this for wait for db to load (for this coures) and start db migration
+
+  db:
+        image: mongo:4.0-xenial
+        ports:
+          - 27017:27017
+        volumes:
+          - vidly:/data/db
+volumes:
+  vidly:
+
+# to test frontend http://localhost:3000/
+# to test backend http://localhost:3001/api
+# to test db migration http://localhost:3001/api/movies
